@@ -96,8 +96,10 @@ function validateDonorSelection() {
 // Async function to fetch data
 async function getCollectionMasterDataAsync(devName) {
   try {
-    const responseApi = await fetch(GET_COLLECTION_MASTER_DATA + devName);
-    const response = await responseApi.json();
+    const data = {
+      devName: devName,
+    };
+    const response = await CALL_API("GET_COLLECTION_MASTER_DATA", data);
     if (response.status) {
       ShowPopup("cmCollectionListContainer");
       console.log("response.data - ", response.data);
@@ -111,16 +113,19 @@ async function getCollectionMasterDataAsync(devName) {
 }
 
 function preprocessCMData(data) {
-  return data.map((row) => {
-    return {
-      Date: row.Date,
-      "Donor Name": row["Donor Name"],
-      "Donation Amount": row["Donation Amount"],
-      "Mode of Payment": "Cash",
-      Screenshot: row.Screenshot,
-      Notes: row.Notes,
-    };
-  });
+  const headers = [
+    "Date",
+    "Donor Name",
+    "Donation Amount",
+    "Mode of Payment",
+    "Screenshot",
+    "Notes",
+  ];
+
+  return [
+    headers,
+    ...data.map((row) => headers.map((header) => row[header] ?? "")),
+  ];
 }
 
 async function cmTotalCollectionBtnClick() {
@@ -315,15 +320,13 @@ function cmClearBtnClick() {
 }
 
 async function cmPedningDonorBtnClick() {
-  const devoteeNameCM = localStorage.getItem(bheeshmUserNameLSKey);
-  const response = await CALL_API_WITH_CACHE("GET_PENDING_DONOR_LIST", {});
-  debugger;
-  const responseUpdated = CONVERT_ROWS_TO_OBJECTS(response?.data);
-  console.log("Pending Donor List Response:", responseUpdated);
-
   try {
-    if (response.status) {
-      console.log(response.data);
+    const devoteeNameCM = localStorage.getItem(bheeshmUserNameLSKey);
+    const response = await CALL_API("GET_PENDING_DONOR_LIST", {
+      devName: devoteeNameCM,
+    });
+
+    if (response?.status) {
       ShowPopup("cmPendingDonorContainer");
       HidePopup("collectionMasterContainer");
 
@@ -344,9 +347,20 @@ function cmPendingDonorContainerCancelClick() {
 }
 
 function preprocessPendingDonorData(data) {
-  const sortedData = sortObjectByValue(data, "lastYearAmount");
+  const headers = [
+    "Donor Name",
+    "Last Year Collection",
+    "Curent Year Collection",
+    "Address",
+    "Contact Number",
+    "Birthday",
+  ];
+  const sortedData = sortObjectByValue(data || [], "Last Year Collection");
 
-  return sortedData;
+  return [
+    headers,
+    ...sortedData.map((row) => headers.map((header) => row[header] ?? "")),
+  ];
 }
 
 function cmPendingDonorDownloadClick(tableId) {
