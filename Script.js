@@ -8,10 +8,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     INDEX_DB.storeName,
   );
 
+  
   if (cacheResponse) {
     populateDevoteeData(cacheResponse);
-    SET_USER_NAME_ON_SCREEN(cacheResponse?.data?.devName?.toString().trim());
-    SET_DIV_TITLE("collectionMasterContainer", "Collection Input Form");
   } else {
     SHOW_SPECIFIC_DIV("passwordContainer");
   }
@@ -38,6 +37,7 @@ async function pcSubmitBtnClick() {
 }
 
 function populateDevoteeData(response) {
+  
   if (response.status) {
     if (
       response?.data?.role == ROLE_CONSTANT.admin ||
@@ -69,10 +69,6 @@ function clearLocalStorageOnInitialLoad() {
   HidePopup("collectionMasterContainer");
   ClearTextBoxValue("mainPasswordTxtBox");
 }
-
-window.onload = function () {
-  clearLocalStorageOnInitialLoad();
-};
 
 async function logoutClick() {
   await DB_CLEAR(INDEX_DB.dbName, INDEX_DB.storeName);
