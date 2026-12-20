@@ -342,6 +342,16 @@ body {
     max-width: 92%;
   }
 
+  .button-row {
+    gap: 9px;
+  }
+
+  .button-row button {
+    min-height: 50px;
+    margin-top: 8px;
+    font-size: 16px;
+  }
+
   .popup-content h2,
   .password-popup-content h2,
   .scale-popup-content h2 {
@@ -553,7 +563,60 @@ textarea {
 .button-row {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  gap: 14px;
+}
+
+.button-row button {
+  flex: 1;
+  min-height: 52px;
+  border-radius: 11px;
+  margin-top: 10px;
+  font-size: 17px;
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.10);
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.button-row button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.14);
+}
+
+.button-row button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+
+.button-row button:focus-visible {
+  outline: 3px solid rgba(33, 150, 243, 0.35);
+  outline-offset: 3px;
+}
+
+.popup-content .button-row .green {
+  background: #3f9346;
+}
+
+.popup-content .button-row .red {
+  background: #ed5555;
+}
+
+.popup-content .button-row .blue {
+  background: #258de1;
+}
+
+.popup-content .button-row .green:hover {
+  background: #35843b;
+}
+
+.popup-content .button-row .red:hover {
+  background: #df4848;
+}
+
+.popup-content .button-row .blue:hover {
+  background: #1979c9;
 }
 
 .cancel-button {
@@ -785,25 +848,25 @@ tbody tr:nth-child(even) {
 }
 
 .popup .linkButton {
-  background: none;
-  border: none;
+  background: none !important;
+  border: none !important;
   color: #2196f3;
   text-decoration: underline;
   font-size: 1.2rem;
   cursor: pointer;
   padding: 5px 0px;
-  display: flex;
+  
 }
 
 .popup .linkButton-flexEnd {
-  background: none;
-  border: none;
+  background: none !important;
+  border: none !important;
   color: #2196f3;
   text-decoration: underline;
   font-size: 1.2rem;
   cursor: pointer;
   padding: 5px 0px;
-  display: flex;
+  
   justify-content: flex-end;
 }
 

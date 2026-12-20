@@ -140,6 +140,7 @@ async function cmTotalCollectionBtnClick() {
 
 // Function to run on page load
 async function initializeCollctionMasterPage(devName) {
+  
   const request = {
     apiType: "",
     devName: devName,
@@ -149,10 +150,11 @@ async function initializeCollctionMasterPage(devName) {
   populateCollectionInputForm(devName, response);
 }
 
-async function initializeCollctionMasterPageWithReload(isReload = false) {
+async function initializeCollctionMasterPageWithReload(isReload = false , devName = "") {
+  const devNameLcl = devName ?? loginUserName
   const request = {
     apiType: "",
-    devName: loginUserName,
+    devName: devNameLcl,
   };
 
   const response = await CALL_API_WITH_CACHE(
@@ -161,7 +163,7 @@ async function initializeCollctionMasterPageWithReload(isReload = false) {
     "",
     isReload,
   );
-  populateCollectionInputForm(loginUserName, response);
+  populateCollectionInputForm(devNameLcl, response);
 }
 
 function populateCollectionInputForm(devName, response) {
