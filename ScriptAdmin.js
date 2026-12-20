@@ -15,9 +15,15 @@ function validateSewakartaLiveSearchSelection() {
 
 async function populateSewakartaPendingDonorList(devName) {
   try {
+    
+     const data = {
+      devName: devName,
+    };
+
+
     const response = await CALL_API_WITH_CACHE(
       "GET_PENDING_DONOR_LIST",
-      {},
+      data,
       24,
     );
 
@@ -26,7 +32,7 @@ async function populateSewakartaPendingDonorList(devName) {
       Active: 1,
     });
 
-    if (updatedData) {
+    if (response?.data) {
       const options = {
         columnMap: {
           "Donor Name": 1,
@@ -38,7 +44,7 @@ async function populateSewakartaPendingDonorList(devName) {
       };
 
       fillDynamicTableRows(
-        updatedData,
+        response?.data,
         "skTableTHead",
         "skTableTBody",
         [],
@@ -136,7 +142,7 @@ function goToDevCollectionInputClick() {
   const facName = selectedDevoteeNameForCollectionInput.split("--")[1].trim();
   localStorage.setItem(bheeshmUserNameLSKey, devName);
   localStorage.setItem(bheeshmUserFacilitatorLSKey, facName);
-  initializeCollctionMasterPage(devName);
+  initializeCollctionMasterPageWithReload(true, devName);
   SHOW_SPECIFIC_DIV(CM_CONTANER);
   SET_USER_NAME_ON_SCREEN(devName);
   SET_DIV_TITLE("collectionMasterContainer", "Collection Input Form");

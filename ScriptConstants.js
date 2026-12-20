@@ -6,6 +6,7 @@ const CHECK_PASSWORD_API =
 const APPLICATION_URL =
   "https://script.google.com/macros/s/AKfycbx_pga1XERDEQSFqw9p-0JeFFzxvNi_sBVN4yPvurG3m7jrOY1mfDeWZ4t2NNEOhOG9ug/exec";
 
+  
 const API_TYPE_CONSTANT = {
   getSewaKartaNameList: "GET_SEWAKARTA_NAME_LIST", // IT IS FOR FILL PENDING DONORS
   getPendingDonorList: "GET_PENDING_DONOR_LIST",
