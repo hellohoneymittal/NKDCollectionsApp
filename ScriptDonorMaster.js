@@ -91,12 +91,14 @@ function dmSubmitBtnClick() {
   })
     .then((responseAPI) => responseAPI.json())
     .then((response) => {
+      
       IsLoading(false);
       if (response.status) {
-        SHOW_SUCCESS_POPUP("Saved");
+      
         dmResetForm();
         SHOW_SPECIFIC_DIV(CM_CONTANER);
-        initializeCollctionMasterPage(devoteeNameDM);
+        initializeCollctionMasterPageWithReload(true,devoteeNameDM);
+        SHOW_SUCCESS_POPUP("Saved");
       } else if (!response.status && response.data == "dublicate") {
         SHOW_ERROR_POPUP(
           "Please give correct information , donor name already exists.",
