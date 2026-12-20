@@ -20,6 +20,10 @@ const DATE_FORMAT_CONSTANT = {
 };
 
 const PASSWORD_ERROR_STR = "Please enter a correct password";
+
+// How long a login is remembered on this device before asking for the
+// password again
+const LOGIN_REMEMBER_HOURS = 12;
 const DATE_UTC = new Date().toISOString();
 
 const CONTROL_TYPE_CONSTAINT = {
@@ -42,7 +46,7 @@ const POPUP_CONSTANT = {
 };
 
 const ICON_CONSTANT = {
-  downloadIcon: "https://cdn-thumbs.imagevenue.com/85/09/8b/ME196HF8_t.png",
+  downloadIcon: "icons/download.svg",
 };
 
 const ROLE_CONSTANT = {

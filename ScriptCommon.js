@@ -99,6 +99,142 @@ function convertDate(dateString) {
   return formattedDate;
 }
 
+// Mobile keyboard: keep the focused field visible and the screen scrollable.
+// Android shrinks the page itself (interactive-widget=resizes-content in the
+// viewport meta). iOS does not, so the keyboard height is measured with
+// visualViewport and exposed as --kb-inset, which lifts the bottom of every
+// .popup screen above the keyboard.
+(function setupMobileKeyboard() {
+  const root = document.documentElement;
+  const vv = window.visualViewport;
+
+  function updateKeyboardInset() {
+    if (!vv) return;
+    const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    // small differences are browser toolbars, not the keyboard
+    const keyboard = inset > 120 ? inset : 0;
+    root.style.setProperty("--kb-inset", `${keyboard}px`);
+    root.classList.toggle("keyboard-open", keyboard > 0);
+  }
+
+  if (vv) {
+    vv.addEventListener("resize", updateKeyboardInset);
+    vv.addEventListener("scroll", updateKeyboardInset);
+  }
+
+  // Fields that bring up the keyboard
+  const TYPING_FIELDS =
+    'input:not([type="file"]):not([type="checkbox"]):not([type="radio"]):not([type="button"]), textarea';
+
+  document.addEventListener("focusin", function (event) {
+    const field = event.target;
+    if (!(field instanceof Element) || !field.matches(TYPING_FIELDS)) return;
+    if (!field.closest(".popup")) return;
+
+    // wait for the keyboard to finish opening, then bring the field into
+    // view; live search boxes go to the top so their suggestions fit below
+    setTimeout(() => {
+      updateKeyboardInset();
+      const search = field.closest(".liveSearchContainer");
+      // search: label + input at the top; others: field in the middle
+      (search || field).scrollIntoView({
+        block: search ? "start" : "center",
+        behavior: "smooth",
+      });
+    }, 300);
+  });
+})();
+
+// Date fields (same design as NKD Natures): calendar tile on the left, a chip
+// on the right saying what the date is ("Today", "Yesterday",
+// "Thu · 3 days ago", "34 yrs ago"); the whole field opens the picker.
+const DATE_FIELD_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>';
+
+// Far-off dates (birthdays, anniversaries) read better in months / years
+function describeDateDistance(days) {
+  const abs = Math.abs(days);
+  if (abs < 60) return `${abs} days`;
+  if (abs < 730) return `${Math.round(abs / 30.44)} months`;
+  return `${Math.floor(abs / 365.25)} yrs`;
+}
+
+function describeDateValue(value) {
+  if (!value) return { text: "Pick a date", tone: "empty" };
+  const [y, m, d] = value.split("-").map(Number);
+  const picked = new Date(y, m - 1, d);
+  if (isNaN(picked)) return { text: "", tone: "empty" };
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const days = Math.round((picked - today) / 86400000);
+  const weekday = picked.toLocaleDateString("en-IN", { weekday: "short" });
+  if (days === 0) return { text: "Today", tone: "today" };
+  if (days === -1) return { text: "Yesterday", tone: "past" };
+  if (days === 1) return { text: "Tomorrow", tone: "future" };
+  // the weekday only helps for nearby dates; far ones just say how far
+  const prefix = Math.abs(days) < 60 ? `${weekday} · ` : "";
+  return days < 0
+    ? { text: `${prefix}${describeDateDistance(days)} ago`, tone: "past" }
+    : { text: `${prefix}in ${describeDateDistance(days)}`, tone: "future" };
+}
+
+function updateDateFieldMeta(input) {
+  const meta = input.parentElement?.querySelector(".date-field__meta");
+  if (!meta) return;
+  const info = describeDateValue(input.value);
+  meta.textContent = info.text;
+  meta.className = `date-field__meta is-${info.tone}`;
+}
+
+function enhanceDateInput(input) {
+  if (input.dataset.enhanced) return;
+  input.dataset.enhanced = "1";
+
+  const wrap = document.createElement("div");
+  wrap.className = "date-field";
+  input.parentNode.insertBefore(wrap, input);
+  wrap.appendChild(input);
+
+  const icon = document.createElement("span");
+  icon.className = "date-field__icon";
+  icon.innerHTML = DATE_FIELD_ICON;
+  wrap.insertBefore(icon, input);
+
+  const meta = document.createElement("span");
+  meta.className = "date-field__meta";
+  meta.setAttribute("aria-hidden", "true");
+  wrap.appendChild(meta);
+
+  ["input", "change", "blur"].forEach((type) =>
+    input.addEventListener(type, () => updateDateFieldMeta(input)),
+  );
+
+  // the app also fills dates from code (e.g. dmResetForm): keep the chip in
+  // sync with those writes too
+  const descriptor = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    "value",
+  );
+  if (descriptor?.set) {
+    Object.defineProperty(input, "value", {
+      configurable: true,
+      get() {
+        return descriptor.get.call(this);
+      },
+      set(newValue) {
+        descriptor.set.call(this, newValue);
+        updateDateFieldMeta(this);
+      },
+    });
+  }
+
+  updateDateFieldMeta(input);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll('input[type="date"]').forEach(enhanceDateInput);
+});
+
 function ShowPopup(id) {
   document.getElementById(id).style.display = "flex";
 }
@@ -428,8 +564,9 @@ function exportTableToExcel(tableId, filename = "data.xlsx") {
   rows.forEach(function (row) {
     var rowData = [];
     row.querySelectorAll("th, td").forEach(function (cell) {
-      // Convert number-like strings to numbers
-      const cellValue = cell.innerText.trim();
+      // Convert number-like strings to numbers. Link cells keep their full
+      // URL in data-export, since they only show "View"
+      const cellValue = (cell.dataset.export ?? cell.innerText).trim();
       if (!isNaN(cellValue) && cellValue !== "") {
         rowData.push(parseFloat(cellValue)); // Store as number
       } else {
@@ -1446,7 +1583,8 @@ function parseTimeToMinutes(timeStr) {
   return hours * 60 + minutes;
 }
 
-const DB_VERSION = 3;
+// Bumped to 4: clears logins saved before they had an expiry
+const DB_VERSION = 4;
 
 function DB_OPEN_INTERNAL(dbName = "AppDB", storeName = "store") {
   return new Promise((resolve, reject) => {
@@ -2459,11 +2597,28 @@ function SET_DIV_TITLE(popupId, titleText) {
 function SET_USER_NAME_ON_SCREEN(devName) {
   const userBlocks = document.querySelectorAll(".user-info-block");
 
+  // Initials for the avatar: first letter of the first two words
+  const initials = (devName || "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+
   userBlocks.forEach((block) => {
     if (devName) {
-      block.style.display = "block";
+      block.style.display = "flex";
 
-      block.innerHTML = `<p><strong>${devName}</strong></p>`;
+      block.innerHTML = `
+        <span class="user-info-block__avatar" aria-hidden="true"></span>
+        <span class="user-info-block__text">
+          <span class="user-info-block__label">Signed in as</span>
+          <strong class="user-info-block__name"></strong>
+        </span>`;
+      // textContent so names are never parsed as HTML
+      block.querySelector(".user-info-block__avatar").textContent = initials;
+      block.querySelector(".user-info-block__name").textContent = devName;
+      block.title = devName;
     } else {
       block.style.display = "none";
 
@@ -2838,6 +2993,24 @@ const actions = [
   }
 
  */
+
+// Only http(s) links are turned into clickable links
+function IS_WEB_URL(value) {
+  return /^https?:\/\/\S+$/i.test(String(value ?? "").trim());
+}
+
+// "View" link with an eye icon that opens the URL in a new tab
+function CREATE_OPEN_LINK(url) {
+  const link = document.createElement("a");
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.className = "table-link";
+  link.title = "Open in new tab";
+  link.innerHTML =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>View</span>';
+  return link;
+}
 
 function fillDynamicTableRows(
   data,
@@ -3248,6 +3421,13 @@ function fillDynamicTableRows(
           } else {
             td.textContent = value;
           }
+        }
+
+        // A web link (e.g. the Screenshot column): show a short "View"
+        // link that opens in a new tab; Excel export still gets the URL
+        else if (IS_WEB_URL(value)) {
+          td.appendChild(CREATE_OPEN_LINK(String(value).trim()));
+          td.dataset.export = String(value).trim();
         }
 
         // Normal column

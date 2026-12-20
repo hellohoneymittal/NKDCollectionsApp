@@ -150,8 +150,11 @@ async function initializeCollctionMasterPage(devName) {
   populateCollectionInputForm(devName, response);
 }
 
-async function initializeCollctionMasterPageWithReload(isReload = false , devName = "") {
-  const devNameLcl = devName ?? loginUserName
+async function initializeCollctionMasterPageWithReload(isReload = false, devName = "") {
+  // No name passed (e.g. the Refresh button): use the devotee whose form is
+  // open, which is the one an admin picked, else the logged-in user
+  const devNameLcl =
+    devName || localStorage.getItem(bheeshmUserNameLSKey) || loginUserName;
   const request = {
     apiType: "",
     devName: devNameLcl,
@@ -207,12 +210,40 @@ function cmFetchFile() {
     reader.onload = function (event) {
       const base64String = event.target.result.split(",")[1]; // Remove the data URL prefix
       selectedFile64String = base64String;
+      cmShowFilePreview(file, event.target.result);
     };
 
     reader.readAsDataURL(file);
   } else {
-    console.log("No file selected");
+    // Picker was cancelled, which also clears the input
+    cmRemoveFile();
   }
+}
+
+function cmShowFilePreview(file, dataUrl) {
+  document.getElementById("cmUploadPreviewImg").src = dataUrl;
+  document.getElementById("cmUploadPreviewName").innerText = file.name;
+  document.getElementById("cmUploadPreviewSize").innerText = formatFileSize(
+    file.size,
+  );
+  HidePopup(cmUploadControl);
+  ShowPopup("cmUploadPreview");
+}
+
+function cmRemoveFile() {
+  ClearTextBoxValue(cmUploadControl);
+  selectedfile = "";
+  selectedFile64String = "";
+
+  document.getElementById("cmUploadPreviewImg").removeAttribute("src");
+  HidePopup("cmUploadPreview");
+  document.getElementById(cmUploadControl).style.display = "block";
+}
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
 }
 
 async function cmSubmitBtnClick() {
@@ -286,7 +317,7 @@ async function cmSubmitBtnClick() {
 function resetFormFields() {
   ClearTextBoxValue(cmNameLiveSearch);
   ClearTextBoxValue(cmAmountTxtBox);
-  ClearTextBoxValue(cmUploadControl);
+  cmRemoveFile();
   ClearTextBoxValue(cmNotesTxtBox);
   ClearDropdownValue(cmPaymentDdl);
   ClearDropdownValue(cmTransactionForDdl);
