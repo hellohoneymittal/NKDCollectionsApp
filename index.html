@@ -2,11 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Collections Input NKD Community</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#1f2b47" />
+    <title>NKD Collections</title>
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
     <link rel="stylesheet" href="StylesCommon.css" />
-    <link rel="stylesheet" href="StyleRefreshButton.css" />
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.min.js"></script>
@@ -18,8 +29,36 @@
   </head>
   <body>
     <div class="mainContainerDiv">
+      <header class="app-header">
+        <div class="app-header__inner">
+          <div class="brand">
+            <span class="brand__logo" aria-hidden="true">
+              <img src="images/logo_transparent.svg" alt="" />
+            </span>
+            <span class="brand__text">
+              <span class="brand__name">NKD Collections</span>
+              <span class="brand__tag">Seva collection tracker</span>
+            </span>
+          </div>
+        </div>
+      </header>
+
       <div id="loadingSpinner" style="display: none">
-        <div class="spinner"></div>
+        <!-- thin progress line along the top of the page -->
+        <span class="loader-topbar" aria-hidden="true"></span>
+        <div class="loader" role="status" aria-live="polite">
+          <div class="loader__ring" aria-hidden="true">
+            <span class="loader__logo">
+              <img src="images/logo_transparent.svg" alt="" />
+            </span>
+          </div>
+          <p class="loader__text">
+            Please wait<span class="loader__dots" aria-hidden="true"
+              ><i></i><i></i><i></i
+            ></span>
+          </p>
+          <span class="loader__bar" aria-hidden="true"></span>
+        </div>
       </div>
       <div class="infoPopup" id="successPopup">
         <div class="infoPopup-content">
@@ -81,7 +120,7 @@
           </div>
         </div>
       </div>
-      <div class="popup" style="display: flex" id="passwordContainer">
+      <div class="popup" id="passwordContainer">
         <div class="popup-content">
           <img
             src="https://i.postimg.cc/6qk7sNyZ/donation-image.webp"
@@ -89,14 +128,36 @@
             alt="Donation icon"
           />
 
-          <label for="mainPasswordTxtBox" class="required">Password</label>
-          <input
-            type="text"
-            id="mainPasswordTxtBox"
-            placeholder="Enter text here..."
-          />
+          <!-- Password with lock icon, floating label and show / hide eye
+               (same design as NKD Natures) -->
+          <div id="password-field" class="field has-icon float">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+            <input
+              type="password"
+              id="mainPasswordTxtBox"
+              placeholder=" "
+              autocomplete="current-password"
+            />
+            <label for="mainPasswordTxtBox" class="float-label">Password</label>
+            <button
+              type="button"
+              class="pw-toggle"
+              onclick="togglePasswordVisibility()"
+              aria-label="Show password"
+              aria-pressed="false"
+            >
+              <svg class="pw-toggle__show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+              <svg class="pw-toggle__hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19c-6.5 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.1 9.1 0 0 1 12 5c6.5 0 10 7 10 7a18.6 18.6 0 0 1-2.2 3.2M14.1 14.1a3 3 0 0 1-4.2-4.2" /><path d="m2 2 20 20" /></svg>
+            </button>
+          </div>
+
+          <p class="caps-hint" id="capsLockHint" role="status">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01" /><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
+            Caps Lock is on
+          </p>
+
           <div class="button-row">
-            <button class="red" id="pcClearBtn">Clear</button>
+            <button class="red" id="pcClearBtn" onclick="pcClearBtnClick()">Clear</button>
             <button class="green" id="pcSubmitBtn" onclick="pcSubmitBtnClick()">
               Submit
             </button>
@@ -105,19 +166,62 @@
       </div>
 
       <div class="popup" id="adminContainer">
+        <div class="header-actions">
+          <button
+            class="header-btn header-btn--ghost"
+            onclick="logoutClick()"
+            aria-label="Logout"
+            title="Logout"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+            </svg>
+            <span>Logout</span>
+          </button>
+        </div>
         <div class="popup-content scrollable-content">
           <h2>Admin Panel</h2>
+          <p class="page-sub">Pick a task to manage Sewakarta collections.</p>
 
-          <div class="button-row">
-            <button class="blue" id="pendingA" onclick="getSewaKartaNameList()">
-              Pending List
+          <div class="quick-links__grid admin-tiles">
+            <button
+              class="quick-link"
+              id="pendingA"
+              onclick="getSewaKartaNameList()"
+            >
+              <span class="quick-link__icon quick-link__icon--violet" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                  <rect x="9" y="3" width="6" height="4" rx="1" />
+                  <path d="M9 12h6M9 16h4" />
+                </svg>
+              </span>
+              <span class="quick-link__text">
+                <span class="quick-link__name">Pending List</span>
+                <span class="quick-link__hint">Donors yet to give, by Sewakarta</span>
+              </span>
+              <span class="quick-link__chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+              </span>
             </button>
             <button
-              class="green"
+              class="quick-link"
               id="collectionA"
               onclick="getAllDevoteesList()"
             >
-              New Collection
+              <span class="quick-link__icon quick-link__icon--blue" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M12 9v6M9 12h6" />
+                </svg>
+              </span>
+              <span class="quick-link__text">
+                <span class="quick-link__name">New Collection</span>
+                <span class="quick-link__hint">Enter a collection for a Sewakarta</span>
+              </span>
+              <span class="quick-link__chev" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+              </span>
             </button>
           </div>
         </div>
@@ -125,6 +229,11 @@
 
       <div class="popup" id="pendingAPopup">
         <div class="popup-content scrollable-content">
+          <h2>Pending List</h2>
+          <button class="red" onclick="skBackClick()">Admin Panel</button>
+          <p class="page-sub">
+            Choose a Sewakarta to see the donors who have not given this year.
+          </p>
           <div class="liveSearchContainer">
             <label for="adminSkName" class="required">Sewakarta Name </label>
             <input
@@ -136,10 +245,7 @@
             <ul id="adminSkNameULList" class="liveSearchUL"></ul>
           </div>
           <button class="green" onclick="getSkPendingListBtnClick()">
-            Result
-          </button>
-          <button class="red" onclick="skBackClick()">
-            Back to Admin Panel
+            Show Pending Donors
           </button>
           <div>
             <div
@@ -148,7 +254,7 @@
               style="display: none"
             >
               <img
-                src="https://cdn-thumbs.imagevenue.com/85/09/8b/ME196HF8_t.png"
+                src="icons/download.svg"
                 alt="Download Excel"
                 class="download-icon"
                 onclick="skExcelButtonClick('skTable')"
@@ -173,6 +279,11 @@
 
       <div class="popup" id="collectionAPopup">
         <div class="popup-content scrollable-content">
+          <h2>New Collection</h2>
+          <button class="red" onclick="skBackClick()">Admin Panel</button>
+          <p class="page-sub">
+            Choose a Sewakarta to open their collection input form.
+          </p>
           <div class="liveSearchContainer">
             <label for="adminCollSkName" class="required"
               >Sewakarta Name
@@ -188,29 +299,54 @@
           <button class="green" onclick="goToDevCollectionInputClick()">
             Go To Collection Input
           </button>
-          <button class="red" onclick="skBackClick()">
-            Back to Admin Panel
-          </button>
         </div>
       </div>
 
       <div id="cmMainContainer">
         <div class="popup" id="collectionMasterContainer">
+          <!-- Pinned into the header strip, only while this screen is shown -->
+          <div class="header-actions">
+            <button
+              class="header-btn header-btn--primary"
+              id="cmNewDonorBtn"
+              onclick="cmNewDonorBtnClick()"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span><span class="header-btn__extra">New </span>Donor</span>
+            </button>
+            <button
+              class="header-btn header-btn--ghost"
+              id="logoutBtn"
+              onclick="logoutClick()"
+              aria-label="Logout"
+              title="Logout"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+              </svg>
+              <span>Logout</span>
+            </button>
+          </div>
           <div class="popup-content scrollable-content">
-            <div class="displayDiv">
-              <div class="user-info-block"></div>
-              <div class="refresh-button-container">
+            <div class="displayDiv page-head">
+              <div class="page-head__main">
                 <div class="popup-title-box"></div>
-                <div class="refresh-button-div">
-                  <button
-                    class="refresh-btn-new"
-                    onclick="initializeCollctionMasterPageWithReload(true)"
-                  >
-                    <span class="refresh-text">Refresh</span>
-                    <span class="refresh-icon">⟳</span>
-                  </button>
-                </div>
+                <div class="user-info-block"></div>
               </div>
+              <button
+                class="refresh-btn-new"
+                onclick="initializeCollctionMasterPageWithReload(true)"
+                aria-label="Refresh donor list"
+                title="Refresh donor list"
+              >
+                <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+                <span class="refresh-text">Refresh</span>
+              </button>
             </div>
 
             <div style="display: none" id="adminRoleButton">
@@ -222,23 +358,6 @@
                 Admin Panel
               </button>
             </div>
-            <div class="button-row">
-              <button
-                class="linkButton"
-                id="cmNewDonorBtn"
-                onclick="cmNewDonorBtnClick()"
-              >
-                + New Donor
-              </button>
-              <button
-                class="linkButton-flexEnd"
-                id="logoutBtn"
-                onclick="logoutClick()"
-              >
-                Logout
-              </button>
-            </div>
-
             <div class="liveSearchContainer">
               <label for="cmNameLiveSearch" class="required"
                 >Name - Last Year - Current Year:</label
@@ -296,6 +415,26 @@
               id="cmUploadControl"
               onchange="cmFetchFile()"
             />
+            <div class="upload-preview" id="cmUploadPreview" style="display: none">
+              <img
+                id="cmUploadPreviewImg"
+                class="upload-preview__thumb"
+                alt="Selected file preview"
+              />
+              <div class="upload-preview__info">
+                <span class="upload-preview__name" id="cmUploadPreviewName"></span>
+                <span class="upload-preview__size" id="cmUploadPreviewSize"></span>
+              </div>
+              <button
+                type="button"
+                class="upload-preview__close"
+                aria-label="Remove file"
+                title="Remove file"
+                onclick="cmRemoveFile()"
+              >
+                &times;
+              </button>
+            </div>
 
             <label for="cmNotesTxtBox">Notes</label>
             <textarea id="cmNotesTxtBox" placeholder="Any notes ..."></textarea>
@@ -312,21 +451,48 @@
                 Submit
               </button>
             </div>
-            <div class="button-row">
-              <button
-                class="blue"
-                id="cmTotalCollectionBtn"
-                onclick="cmTotalCollectionBtnClick()"
-              >
-                Total Collection List
-              </button>
-              <button
-                class="blue"
-                id="cmPedningDonorBtn"
-                onclick="cmPedningDonorBtnClick()"
-              >
-                Pending Donors List
-              </button>
+            <div class="quick-links">
+              <div class="quick-links__title">Reports</div>
+              <div class="quick-links__grid">
+                <button
+                  class="quick-link"
+                  id="cmTotalCollectionBtn"
+                  onclick="cmTotalCollectionBtnClick()"
+                >
+                  <span class="quick-link__icon quick-link__icon--gold" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4.5 4.5 0 0 0 0-10" />
+                    </svg>
+                  </span>
+                  <span class="quick-link__text">
+                    <span class="quick-link__name">Total Collection</span>
+                    <span class="quick-link__hint">All entries you have saved</span>
+                  </span>
+                  <span class="quick-link__chev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+                  </span>
+                </button>
+                <button
+                  class="quick-link"
+                  id="cmPedningDonorBtn"
+                  onclick="cmPedningDonorBtnClick()"
+                >
+                  <span class="quick-link__icon quick-link__icon--violet" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                      <path d="M19 8v4M19 16h.01" />
+                    </svg>
+                  </span>
+                  <span class="quick-link__text">
+                    <span class="quick-link__name">Pending Donors</span>
+                    <span class="quick-link__hint">Yet to give this year</span>
+                  </span>
+                  <span class="quick-link__chev" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -341,7 +507,7 @@
             <div class="download-icon-container">
               <img
                 cmCollectionListC
-                src="https://cdn-thumbs.imagevenue.com/85/09/8b/ME196HF8_t.png"
+                src="icons/download.svg"
                 alt="Download Excel"
                 class="download-icon"
                 onclick="collectionListExcelBtnClick('cmTable')"
@@ -372,7 +538,7 @@
 
             <div class="download-icon-container">
               <img
-                src="https://cdn-thumbs.imagevenue.com/85/09/8b/ME196HF8_t.png"
+                src="icons/download.svg"
                 alt="Download Excel"
                 class="download-icon"
                 onclick="cmPendingDonorDownloadClick('pdTable')"
@@ -397,30 +563,37 @@
 
       <div id="cmrMainContainer">
         <div class="popup" id="cmrContainer">
+          <!-- Pinned into the header strip, like the Collection Input Form -->
+          <div class="header-actions">
+            <button
+              class="header-btn header-btn--primary"
+              onclick="cmNewDonorBtnClick()"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span><span class="header-btn__extra">New </span>Donor</span>
+            </button>
+            <button
+              class="header-btn header-btn--ghost"
+              onclick="logoutClick()"
+              aria-label="Logout"
+              title="Logout"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
+              </svg>
+              <span>Logout</span>
+            </button>
+          </div>
           <div class="popup-content scrollable-content">
             <h2>Recurring Input Form</h2>
-
-            <div class="button-row">
-              <button
-                class="green"
-                id="cmrBackButton"
-                onclick="cmrBackButton()"
-              >
-                Back To Collection input
-              </button>
-            </div>
-            <div class="button-row">
-              <button class="linkButton" onclick="cmNewDonorBtnClick()">
-                + New Donor
-              </button>
-              <button
-                class="linkButton-flexEnd"
-                id="logoutBtn"
-                onclick="logoutClick()"
-              >
-                Logout
-              </button>
-            </div>
+            <button class="red" id="cmrBackButton" onclick="cmrBackButton()">
+              Collection Input
+            </button>
+            <p class="page-sub">
+              Set up a repeating collection reminder for a donor.
+            </p>
 
             <div class="liveSearchContainer">
               <label for="cmrNameLiveSearch" class="required"
@@ -472,7 +645,12 @@
       <div class="popup" id="donorMasterContainer">
         <div class="popup-content scrollable-content">
           <h2>New Donor Form</h2>
-          <label for="dmNameTxtBox" class="required">Donor Name:</label>
+          <p class="page-sub">
+            Add a donor to your list. Fields marked * are required.
+          </p>
+
+          <div class="form-section-title">Donor details</div>
+          <label for="dmNameTxtBox" class="required">Donor Name</label>
           <input
             type="text"
             id="dmNameTxtBox"
@@ -501,6 +679,10 @@
             required
           />
 
+          <label for="profession">Profession</label>
+          <input type="text" id="profession" placeholder="Enter profession" />
+
+          <div class="form-section-title">Birthdays &amp; occasions</div>
           <label for="birthday" class="required">Birthday</label>
           <input type="date" id="birthday" required />
 
@@ -516,11 +698,8 @@
           <label for="anniversary">Anniversary</label>
           <input type="date" id="anniversary" />
 
-          <label for="profession">Profession</label>
-          <input type="text" id="profession" placeholder="Enter profession" />
-
           <div class="button-row">
-            <button id="dmBackBtn" class="red" onclick="dmBackBtnClick()">
+            <button id="dmBackBtn" class="red btn-quiet" onclick="dmBackBtnClick()">
               Back
             </button>
             <button id="dmSubmitBtn" class="green" onclick="dmSubmitBtnClick()">
