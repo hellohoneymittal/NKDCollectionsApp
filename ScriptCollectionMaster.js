@@ -112,21 +112,32 @@ async function getCollectionMasterDataAsync(devName) {
   }
 }
 
-function preprocessCMData(data) {
+
+function preprocessCMData(response) {
   const headers = [
+    "Status",
     "Date",
     "Donor Name",
     "Donation Amount",
     "Mode of Payment",
     "Screenshot",
-    "Notes",
+    "Notes"
   ];
+
+  const data = Array.isArray(response)
+    ? response
+    : Array.isArray(response?.data)
+      ? response.data
+      : [];
 
   return [
     headers,
-    ...data.map((row) => headers.map((header) => row[header] ?? "")),
+    ...data.map(row =>
+      headers.map(header => row[header] ?? "")
+    )
   ];
 }
+
 
 async function cmTotalCollectionBtnClick() {
   const devoteeNameCM = localStorage
