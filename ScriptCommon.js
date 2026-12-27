@@ -803,6 +803,7 @@ function SHOW_SPECIFIC_DIV(divId) {
   const targetDiv = document.getElementById(divId);
   if (targetDiv) {
     targetDiv.style.display = "flex"; // Adjust display style as per need
+    SET_WORKSPACE_NAV_ACTIVE(divId);
   } else {
     console.error(`Div with id '${divId}' not found.`);
   }
@@ -821,9 +822,30 @@ function SHOW_SPECIFIC_DIV_WITH_BLOCK(divId) {
   const targetDiv = document.getElementById(divId);
   if (targetDiv) {
     targetDiv.style.display = "block"; // Adjust display style as per need
+    SET_WORKSPACE_NAV_ACTIVE(divId);
   } else {
     console.error(`Div with id '${divId}' not found.`);
   }
+}
+
+function SET_WORKSPACE_NAV_ACTIVE(screenId) {
+  const nav = document.getElementById("appWorkspaceNav");
+  if (!nav) return;
+
+  const activeButtonId = {
+    donorMasterContainer: "workspaceNavNewDonor",
+    cmCollectionListContainer: "workspaceNavTotalCollection",
+    cmPendingDonorContainer: "workspaceNavPendingDonors",
+    collectionMasterContainer: "workspaceNavCollectionInput",
+  }[screenId];
+
+  nav.querySelectorAll(".workspace-nav__link").forEach((button) => {
+    if (button.id === activeButtonId) {
+      button.setAttribute("aria-current", "page");
+    } else {
+      button.removeAttribute("aria-current");
+    }
+  });
 }
 
 function filterLiveSearchList(inputCtrlId, ulListId, callback) {
@@ -2596,29 +2618,19 @@ function SET_DIV_TITLE(popupId, titleText) {
 
 function SET_USER_NAME_ON_SCREEN(devName) {
   const userBlocks = document.querySelectorAll(".user-info-block");
-
-  // Initials for the avatar: first letter of the first two words
-  const initials = (devName || "")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("");
+  const name = String(devName || "").trim();
 
   userBlocks.forEach((block) => {
-    if (devName) {
+    if (name) {
       block.style.display = "flex";
 
       block.innerHTML = `
-        <span class="user-info-block__avatar" aria-hidden="true"></span>
         <span class="user-info-block__text">
-          <span class="user-info-block__label">Signed in as</span>
+          <span class="user-info-block__label">Collection for</span>
           <strong class="user-info-block__name"></strong>
         </span>`;
-      // textContent so names are never parsed as HTML
-      block.querySelector(".user-info-block__avatar").textContent = initials;
-      block.querySelector(".user-info-block__name").textContent = devName;
-      block.title = devName;
+      block.querySelector(".user-info-block__name").textContent = name;
+      block.title = name;
     } else {
       block.style.display = "none";
 

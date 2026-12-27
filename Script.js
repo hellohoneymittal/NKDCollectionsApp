@@ -1,6 +1,7 @@
 const pcSubmitBtn = "pcSubmitBtn";
 const mainPasswordTxtBox = "mainPasswordTxtBox";
 let loginUserName = "";
+let canManageOtherCollections = false;
 
 document.addEventListener("DOMContentLoaded", function () {
   const passwordInput = document.getElementById(mainPasswordTxtBox);
@@ -101,14 +102,23 @@ async function pcSubmitBtnClick() {
 
 function populateDevoteeData(response) {
   if (response.status) {
-    if (
-      response?.data?.role == ROLE_CONSTANT.admin ||
-      response?.data?.role == ROLE_CONSTANT.superAdmin
-    ) {
+    canManageOtherCollections = [
+      ROLE_CONSTANT.admin,
+      ROLE_CONSTANT.superAdmin,
+    ].includes(response?.data?.role);
+    document.body.classList.toggle(
+      "has-admin-controls",
+      canManageOtherCollections,
+    );
+
+    if (canManageOtherCollections) {
       ShowPopup("adminRoleButton");
+    } else {
+      HidePopup("adminRoleButton");
     }
     const devName = response?.data?.devName?.toString().trim();
     loginUserName = devName;
+    setHeaderAccount(loginUserName);
     SET_USER_NAME_ON_SCREEN(loginUserName);
     SET_DIV_TITLE("collectionMasterContainer", "Collection Input Form");
     localStorage.setItem(bheeshmUserNameLSKey, loginUserName);
@@ -116,24 +126,119 @@ function populateDevoteeData(response) {
       bheeshmUserFacilitatorLSKey,
       response?.data?.facilitator?.toString(),
     );
-    ShowPopup(CM_CONTANER);
-    HidePopup(PASSWORD_CONTAINER);
+    SHOW_SPECIFIC_DIV(CM_CONTANER);
     initializeCollctionMasterPage(loginUserName);
   }
 }
 
 function clearLocalStorageOnInitialLoad() {
+  canManageOtherCollections = false;
+  document.body.classList.remove("has-admin-controls");
+  setHeaderAccount("");
+  HidePopup("adminRoleButton");
+  SET_USER_NAME_ON_SCREEN("");
+
   // Clear specific keys
   localStorage.removeItem(bheeshmUserNameLSKey);
   localStorage.removeItem(bheeshmUserFacilitatorLSKey);
 
-  ShowPopup("passwordContainer");
-  HidePopup("collectionMasterContainer");
+  SHOW_SPECIFIC_DIV(PASSWORD_CONTAINER);
   ClearTextBoxValue("mainPasswordTxtBox");
 }
 
 async function logoutClick() {
+  closeHeaderAccountMenu();
   await DB_CLEAR(INDEX_DB.dbName, INDEX_DB.storeName);
   clearLocalStorageOnInitialLoad();
   resetFormFields();
 }
+
+function setHeaderAccount(devName) {
+  const account = document.getElementById("headerAccount");
+  const name = String(devName || "").trim();
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+
+  account.hidden = !name;
+  document.getElementById("appWorkspaceNav").hidden = !name;
+  document.body.classList.toggle("has-workspace-nav", Boolean(name));
+  setWorkspaceNavExpanded(false);
+  document.getElementById("headerAccountName").textContent = name;
+  document.getElementById("headerAccountDropdownName").textContent = name;
+  document.getElementById("headerAccountTrigger").setAttribute(
+    "aria-label",
+    name ? `${name}, account menu` : "Account menu",
+  );
+  document
+    .querySelectorAll("#headerAccount .user-info-block__avatar")
+    .forEach((avatar) => {
+      avatar.textContent = initials;
+    });
+
+  if (!name) closeHeaderAccountMenu();
+}
+
+function setWorkspaceNavExpanded(isExpanded) {
+  const nav = document.getElementById("appWorkspaceNav");
+  const toggle = document.getElementById("workspaceNavToggle");
+
+  nav.classList.toggle("is-expanded", isExpanded);
+  document.body.classList.toggle("workspace-nav-expanded", isExpanded);
+  toggle.setAttribute("aria-expanded", String(isExpanded));
+  toggle.setAttribute(
+    "aria-label",
+    `${isExpanded ? "Collapse" : "Expand"} collection navigation`,
+  );
+}
+
+function toggleWorkspaceNav() {
+  const nav = document.getElementById("appWorkspaceNav");
+  setWorkspaceNavExpanded(!nav.classList.contains("is-expanded"));
+}
+
+document
+  .getElementById("workspaceNavLinks")
+  .addEventListener("click", function (event) {
+    if (
+      event.target instanceof Element &&
+      event.target.closest(".workspace-nav__link")
+    ) {
+      setWorkspaceNavExpanded(false);
+    }
+  });
+
+function closeHeaderAccountMenu() {
+  document.getElementById("headerAccount").classList.remove("is-open");
+  document.getElementById("headerAccountDropdown").hidden = true;
+  document
+    .getElementById("headerAccountTrigger")
+    .setAttribute("aria-expanded", "false");
+}
+
+function toggleHeaderAccountMenu() {
+  const account = document.getElementById("headerAccount");
+  const dropdown = document.getElementById("headerAccountDropdown");
+  const isOpen = dropdown.hidden;
+  dropdown.hidden = !isOpen;
+  account.classList.toggle("is-open", isOpen);
+  document
+    .getElementById("headerAccountTrigger")
+    .setAttribute("aria-expanded", String(isOpen));
+}
+
+document.addEventListener("click", function (event) {
+  if (!document.getElementById("headerAccount").contains(event.target)) {
+    closeHeaderAccountMenu();
+  }
+});
+
+document.addEventListener("keydown", function (event) {
+  const dropdown = document.getElementById("headerAccountDropdown");
+  if (event.key === "Escape" && !dropdown.hidden) {
+    closeHeaderAccountMenu();
+    document.getElementById("headerAccountTrigger").focus();
+  }
+});

@@ -40,8 +40,105 @@
               <span class="brand__tag">Seva collection tracker</span>
             </span>
           </div>
+          <div class="account-menu" id="headerAccount" hidden>
+            <button
+              type="button"
+              class="account-menu__trigger"
+              id="headerAccountTrigger"
+              aria-label="Account menu"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="headerAccountDropdown"
+              onclick="toggleHeaderAccountMenu()"
+            >
+              <span class="user-info-block__avatar" id="headerAccountAvatar" aria-hidden="true"></span>
+              <span class="user-info-block__text">
+                <span class="user-info-block__label">Signed in as</span>
+                <strong class="user-info-block__name" id="headerAccountName"></strong>
+              </span>
+              <svg class="account-menu__chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div class="account-menu__dropdown" id="headerAccountDropdown" hidden>
+              <div class="account-menu__info">
+                <span class="user-info-block__avatar" id="headerAccountDropdownAvatar" aria-hidden="true"></span>
+                <span class="user-info-block__text">
+                  <span class="user-info-block__label">Signed in as</span>
+                  <strong class="user-info-block__name" id="headerAccountDropdownName"></strong>
+                </span>
+              </div>
+              <button type="button" class="account-menu__logout" onclick="logoutClick()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+                Logout
+              </button>
+            </div>
+          </div>
         </div>
       </header>
+      <nav class="workspace-nav" id="appWorkspaceNav" aria-label="Collection navigation" hidden>
+        <div class="workspace-nav__admin" id="adminRoleButton" style="display: none">
+          <button
+            type="button"
+            class="workspace-nav__admin-button"
+            id="adminPanelBtn"
+            onclick="adminPanelBtnClick(); setWorkspaceNavExpanded(false)"
+          >
+            Admin Panel
+          </button>
+        </div>
+        <div class="workspace-nav__inner">
+          <button
+            type="button"
+            class="workspace-nav__toggle"
+            id="workspaceNavToggle"
+            aria-expanded="false"
+            aria-controls="workspaceNavLinks"
+            aria-label="Expand collection navigation"
+            onclick="toggleWorkspaceNav()"
+          >
+            <span class="user-info-block workspace-nav__owner"></span>
+            <svg class="workspace-nav__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          <div class="workspace-nav__links" id="workspaceNavLinks">
+            <button
+              type="button"
+              class="workspace-nav__link workspace-nav__link--primary"
+              id="workspaceNavNewDonor"
+              onclick="cmNewDonorBtnClick()"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              <span>New Donor</span>
+            </button>
+             <button
+              type="button"
+              class="workspace-nav__link"
+              id="workspaceNavCollectionInput"
+              onclick="SHOW_SPECIFIC_DIV(CM_CONTANER)"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5" /></svg>
+              <span>Collection Input Form</span>
+            </button>
+            <button
+              type="button"
+              class="workspace-nav__link"
+              id="workspaceNavTotalCollection"
+              onclick="cmTotalCollectionBtnClick()"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4.5 4.5 0 0 0 0-10" /></svg>
+              <span>Total Collection</span>
+            </button>
+            <button
+              type="button"
+              class="workspace-nav__link"
+              id="workspaceNavPendingDonors"
+              onclick="cmPedningDonorBtnClick()"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v4M19 16h.01" /></svg>
+              <span>Pending Donors</span>
+            </button>
+           
+          </div>
+        </div>
+      </nav>
 
       <div id="loadingSpinner" style="display: none">
         <!-- thin progress line along the top of the page -->
@@ -166,19 +263,6 @@
       </div>
 
       <div class="popup" id="adminContainer">
-        <div class="header-actions">
-          <button
-            class="header-btn header-btn--ghost"
-            onclick="logoutClick()"
-            aria-label="Logout"
-            title="Logout"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
-            </svg>
-            <span>Logout</span>
-          </button>
-        </div>
         <div class="popup-content scrollable-content">
           <h2>Admin Panel</h2>
           <p class="page-sub">Pick a task to manage Sewakarta collections.</p>
@@ -304,36 +388,10 @@
 
       <div id="cmMainContainer">
         <div class="popup" id="collectionMasterContainer">
-          <!-- Pinned into the header strip, only while this screen is shown -->
-          <div class="header-actions">
-            <button
-              class="header-btn header-btn--primary"
-              id="cmNewDonorBtn"
-              onclick="cmNewDonorBtnClick()"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              <span><span class="header-btn__extra">New </span>Donor</span>
-            </button>
-            <button
-              class="header-btn header-btn--ghost"
-              id="logoutBtn"
-              onclick="logoutClick()"
-              aria-label="Logout"
-              title="Logout"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
-              </svg>
-              <span>Logout</span>
-            </button>
-          </div>
           <div class="popup-content scrollable-content">
             <div class="displayDiv page-head">
               <div class="page-head__main">
                 <div class="popup-title-box"></div>
-                <div class="user-info-block"></div>
               </div>
               <button
                 class="refresh-btn-new"
@@ -349,15 +407,6 @@
               </button>
             </div>
 
-            <div style="display: none" id="adminRoleButton">
-              <button
-                class="green"
-                id="adminPanelBtn"
-                onclick="adminPanelBtnClick()"
-              >
-                Admin Panel
-              </button>
-            </div>
             <div class="liveSearchContainer">
               <label for="cmNameLiveSearch" class="required"
                 >Name - Last Year - Current Year:</label
@@ -451,67 +500,29 @@
                 Submit
               </button>
             </div>
-            <div class="quick-links">
-              <div class="quick-links__title">Reports</div>
-              <div class="quick-links__grid">
-                <button
-                  class="quick-link"
-                  id="cmTotalCollectionBtn"
-                  onclick="cmTotalCollectionBtnClick()"
-                >
-                  <span class="quick-link__icon quick-link__icon--gold" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a4.5 4.5 0 0 0 0-10" />
-                    </svg>
-                  </span>
-                  <span class="quick-link__text">
-                    <span class="quick-link__name">Total Collection</span>
-                    <span class="quick-link__hint">All entries you have saved</span>
-                  </span>
-                  <span class="quick-link__chev" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
-                  </span>
-                </button>
-                <button
-                  class="quick-link"
-                  id="cmPedningDonorBtn"
-                  onclick="cmPedningDonorBtnClick()"
-                >
-                  <span class="quick-link__icon quick-link__icon--violet" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                      <circle cx="9" cy="7" r="4" />
-                      <path d="M19 8v4M19 16h.01" />
-                    </svg>
-                  </span>
-                  <span class="quick-link__text">
-                    <span class="quick-link__name">Pending Donors</span>
-                    <span class="quick-link__hint">Yet to give this year</span>
-                  </span>
-                  <span class="quick-link__chev" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6" /></svg>
-                  </span>
-                </button>
-              </div>
-            </div>
           </div>
         </div>
 
         <div class="popup" id="cmCollectionListContainer">
           <div class="popup-content scrollable-content">
             <h2>Collection List</h2>
-            <button class="red" onclick="cmCollectionListContainerClick()">
-              Back
-            </button>
-
-            <div class="download-icon-container">
-              <img
-                cmCollectionListC
-                src="icons/download.svg"
-                alt="Download Excel"
-                class="download-icon"
-                onclick="collectionListExcelBtnClick('cmTable')"
-              />
+            <div class="list-page-actions">
+              <button
+                type="button"
+                class="red list-page-actions__back"
+                onclick="cmCollectionListContainerClick()"
+              >
+                Back
+              </button>
+              <div class="download-icon-container">
+                <img
+                  cmCollectionListC
+                  src="icons/download.svg"
+                  alt="Download Excel"
+                  class="download-icon"
+                  onclick="collectionListExcelBtnClick('cmTable')"
+                />
+              </div>
             </div>
             <div
               class="collection-table-container scrollable-content-table"
@@ -532,17 +543,22 @@
         <div class="popup" id="cmPendingDonorContainer">
           <div class="popup-content scrollable-content">
             <h2>Pending Donors List</h2>
-            <button class="red" onclick="cmPendingDonorContainerCancelClick()">
-              Back
-            </button>
-
-            <div class="download-icon-container">
-              <img
-                src="icons/download.svg"
-                alt="Download Excel"
-                class="download-icon"
-                onclick="cmPendingDonorDownloadClick('pdTable')"
-              />
+            <div class="list-page-actions">
+              <button
+                type="button"
+                class="red list-page-actions__back"
+                onclick="cmPendingDonorContainerCancelClick()"
+              >
+                Back
+              </button>
+              <div class="download-icon-container">
+                <img
+                  src="icons/download.svg"
+                  alt="Download Excel"
+                  class="download-icon"
+                  onclick="cmPendingDonorDownloadClick('pdTable')"
+                />
+              </div>
             </div>
             <div
               class="collection-table-container scrollable-content-table"
@@ -563,29 +579,6 @@
 
       <div id="cmrMainContainer">
         <div class="popup" id="cmrContainer">
-          <!-- Pinned into the header strip, like the Collection Input Form -->
-          <div class="header-actions">
-            <button
-              class="header-btn header-btn--primary"
-              onclick="cmNewDonorBtnClick()"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-                <path d="M12 5v14M5 12h14" />
-              </svg>
-              <span><span class="header-btn__extra">New </span>Donor</span>
-            </button>
-            <button
-              class="header-btn header-btn--ghost"
-              onclick="logoutClick()"
-              aria-label="Logout"
-              title="Logout"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
-              </svg>
-              <span>Logout</span>
-            </button>
-          </div>
           <div class="popup-content scrollable-content">
             <h2>Recurring Input Form</h2>
             <button class="red" id="cmrBackButton" onclick="cmrBackButton()">
