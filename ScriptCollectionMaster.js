@@ -101,7 +101,7 @@ async function getCollectionMasterDataAsync(devName) {
     };
     const response = await CALL_API("GET_COLLECTION_MASTER_DATA", data);
     if (response.status) {
-      ShowPopup("cmCollectionListContainer");
+      SHOW_SPECIFIC_DIV("cmCollectionListContainer");
       console.log("response.data - ", response.data);
       const modifiedData = preprocessCMData(response.data);
       fillDynamicTableRows(modifiedData, cmTableTHead, cmTableTBody);
@@ -200,8 +200,7 @@ function populateCollectionInputForm(devName, response) {
 }
 
 function cmNewDonorBtnClick() {
-  HidePopup(CM_CONTANER);
-  ShowPopup(DM_CONTAINER);
+  SHOW_SPECIFIC_DIV(DM_CONTAINER);
 }
 
 function cmFetchFile() {
@@ -371,8 +370,7 @@ async function cmPedningDonorBtnClick() {
     });
 
     if (response?.status) {
-      ShowPopup("cmPendingDonorContainer");
-      HidePopup("collectionMasterContainer");
+      SHOW_SPECIFIC_DIV("cmPendingDonorContainer");
 
       const modifiedData = preprocessPendingDonorData(response.data);
       fillDynamicTableRows(modifiedData, "pdTableHead", "pdTableBody");
@@ -386,8 +384,7 @@ async function cmPedningDonorBtnClick() {
 }
 
 function cmPendingDonorContainerCancelClick() {
-  ShowPopup("collectionMasterContainer");
-  HidePopup("cmPendingDonorContainer");
+  SHOW_SPECIFIC_DIV("collectionMasterContainer");
 }
 
 function preprocessPendingDonorData(data) {
@@ -434,8 +431,7 @@ function collectionListExcelBtnClick(tableId) {
 }
 
 function cmCollectionListContainerClick() {
-  ShowPopup("collectionMasterContainer");
-  HidePopup("cmCollectionListContainer");
+  SHOW_SPECIFIC_DIV("collectionMasterContainer");
 }
 
 function openCMRContainer() {
