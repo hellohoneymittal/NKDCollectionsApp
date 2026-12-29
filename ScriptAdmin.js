@@ -166,12 +166,12 @@ function sharePendingDonorsOnWhatsApp(data, columnMap, sewaKartaName) {
       const contactNumber = getValue(row, "Contact Number");
       const details = [amount, contactNumber].filter(Boolean);
 
-      return `${index + 1}. *${donorName}*${details.length ? ` – ${details.join(" – ")}` : ""}`;
+      return `${index + 1}. *${donorName}*${amount ? ` – ${amount}` : ""}${contactNumber ? ` – M ${contactNumber}` : ""}`;
     })
     .join("\n");
 
   const message =
-    `Hare Krishna (*${sewaKartaName}*)!\n` +
+    `Hare Krishna *${sewaKartaName}*!\n` +
     "Dandwat Pranam.\n\n" +
     "Ye aapke pending donors ki list hai.\n\n" +
     donorList +
