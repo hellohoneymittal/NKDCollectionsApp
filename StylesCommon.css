@@ -1370,7 +1370,8 @@ body.has-workspace-nav.workspace-nav-expanded .popup {
 }
 
 /* The Back button right under a page title becomes a compact chip */
-.popup-content > h2 + button.red {
+.popup-content > h2 + button.red,
+.popup-content > .page-head + button.red {
   display: flex;
   width: fit-content;
   min-height: 38px;
@@ -1383,7 +1384,8 @@ body.has-workspace-nav.workspace-nav-expanded .popup {
   border-radius: 999px;
 }
 
-.popup-content > h2 + button.red::before {
+.popup-content > h2 + button.red::before,
+.popup-content > .page-head + button.red::before {
   content: "\2190";
   font-size: 16px;
 }
@@ -1904,6 +1906,38 @@ body.has-workspace-nav.workspace-nav-expanded .popup {
   position: relative;
   display: block;
   width: 100%;
+}
+
+.liveSearchInputWrapper {
+  position: relative;
+}
+
+.liveSearchInputWrapper .liveSearch {
+  padding-right: 48px;
+}
+
+.liveSearchClearBtn {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  z-index: 1;
+  display: none;
+  width: 34px;
+  min-height: 34px;
+  margin: 0;
+  padding: 0;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--danger-600);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+
+.liveSearchClearBtn:hover {
+  color: var(--danger-700);
+  background: var(--danger-50);
 }
 
 /* Sits right below the input and is pulled up over its bottom margin */

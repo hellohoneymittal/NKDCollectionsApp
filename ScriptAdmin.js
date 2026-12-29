@@ -2,6 +2,7 @@ const adminContainerKey = "adminContainer";
 let selectedSewaKarta = null;
 let selectedDevoteeNameForCollectionInput = "";
 let sevaKartaNameList = null;
+let sewaKartaLiveSearchInitialized = false;
 
 function formatSewaKartaOption(sewaKarta) {
   return `${sewaKarta.name} - ${sewaKarta.count}`;
@@ -17,7 +18,11 @@ function validateSewakartaLiveSearchSelection() {
   return true; // Validation successful
 }
 
-async function populateSewakartaPendingDonorList(devName, mobileNo) {
+async function populateSewakartaPendingDonorList(
+  devName,
+  mobileNo,
+  forceRefresh = false,
+) {
   try {
     
      const data = {
@@ -29,6 +34,7 @@ async function populateSewakartaPendingDonorList(devName, mobileNo) {
       "GET_ALL_PENDING_DONOR_LIST",
       data,
       24,
+      forceRefresh,
     );
 
     const updatedData = FILTER_ROW_DATA(response.data, {
@@ -82,22 +88,61 @@ async function adminPanelBtnClick() {
   SHOW_SPECIFIC_DIV(adminContainerKey);
 }
 
-async function getSewaKartaNameList() {
+async function getSewaKartaNameList(forceRefresh = false) {
   console.log("Fetching Sewa Karta Name List...");
-  setupLiveSearch("adminSkName", "adminSkNameULList", function (selectedText) {
-    selectedSewaKarta =
-      sevaKartaNameList.find(function (sewaKarta) {
-        return formatSewaKartaOption(sewaKarta) === selectedText;
-      }) || null;
-  });
-
-  const response = await CALL_API_WITH_CACHE("GET_SEWAKARTA_NAME_LIST", {}, 24);
-  if (!response?.status || !Array.isArray(response.data)) {
-    SHOW_ERROR_POPUP("Unable to load the Sewakarta list.");
-    return;
+  let response;
+  try {
+    response = await CALL_API_WITH_CACHE(
+      "GET_SEWAKARTA_NAME_LIST",
+      {},
+      24,
+      forceRefresh,
+    );
+  } catch (error) {
+    SHOW_ERROR_POPUP("Unable to load the Sewakarta list: " + error);
+    return false;
   }
 
+  if (!response?.status || !Array.isArray(response.data)) {
+    SHOW_ERROR_POPUP("Unable to load the Sewakarta list.");
+    return false;
+  }
+
+  const selectedName = selectedSewaKarta?.name;
   sevaKartaNameList = response.data;
+  if (selectedName) {
+    selectedSewaKarta =
+      sevaKartaNameList.find(function (sewaKarta) {
+        return sewaKarta.name === selectedName;
+      }) || null;
+
+    const input = document.getElementById("adminSkName");
+    const clearButton = document.getElementById("adminSkNameClearBtn");
+    if (input) {
+      input.value = selectedSewaKarta
+        ? formatSewaKartaOption(selectedSewaKarta)
+        : "";
+    }
+    if (clearButton) {
+      clearButton.style.display = selectedSewaKarta ? "flex" : "none";
+    }
+  }
+
+  if (!sewaKartaLiveSearchInitialized) {
+    setupLiveSearch(
+      "adminSkName",
+      "adminSkNameULList",
+      function (selectedText) {
+        selectedSewaKarta =
+          sevaKartaNameList.find(function (sewaKarta) {
+            return formatSewaKartaOption(sewaKarta) === selectedText;
+          }) || null;
+      },
+      "adminSkNameClearBtn",
+    );
+    sewaKartaLiveSearchInitialized = true;
+  }
+
   initializedLiveSearchControl(
     "adminSkName",
     "adminSkNameULList",
@@ -107,6 +152,7 @@ async function getSewaKartaNameList() {
   );
 
   SHOW_SPECIFIC_DIV("pendingAPopup");
+  return true;
 }
 
 async function getAllDevoteesList() {
@@ -136,6 +182,33 @@ function getSkPendingListBtnClick() {
   populateSewakartaPendingDonorList(
     selectedSewaKarta.name,
     selectedSewaKarta.mobileNo,
+  );
+}
+
+async function reIniziedAllPendingDonorList() {
+  const input = document.getElementById("adminSkName");
+  const hasValidSelection =
+    selectedSewaKarta &&
+    formatSewaKartaOption(selectedSewaKarta) === input.value;
+  const selectedName = hasValidSelection ? selectedSewaKarta.name : null;
+  if (!hasValidSelection) {
+    selectedSewaKarta = null;
+  }
+
+  const listRefreshSucceeded = await getSewaKartaNameList(true);
+  if (!listRefreshSucceeded) return;
+
+  if (!selectedName) return;
+
+  if (!selectedSewaKarta || selectedSewaKarta.name !== selectedName) {
+    SHOW_ERROR_POPUP("The selected Sewakarta is no longer available.");
+    return;
+  }
+
+  await populateSewakartaPendingDonorList(
+    selectedSewaKarta.name,
+    selectedSewaKarta.mobileNo,
+    true,
   );
 }
 
@@ -184,19 +257,18 @@ function sharePendingDonorsOnWhatsApp(data, columnMap, sewaKartaName, mobileNo) 
       const donorName = getValue(row, "Donor Name");
       const amount = formatAmount(getValue(row, "Last Year Collection"));
       const contactNumber = getValue(row, "Contact Number");
-      const details = [amount, contactNumber].filter(Boolean);
 
       return `${index + 1}. *${donorName}*${amount ? ` – ${amount}` : ""}${contactNumber ? ` – M ${contactNumber}` : ""}`;
     })
     .join("\n");
 
   const message =
-    `Hare Krishna *${sewaKartaName}*!\n` +
+    `🙏 Hare Krishna (*${sewaKartaName}*)!\n` +
     "Dandwat Pranam.\n\n" +
     "Ye aapke pending donors ki list hai.\n\n" +
     donorList +
     "\n\nKripya in donors se jald se jald sampark karke in sabhi se seva grahan karne ki kripa karein.\n\n" +
-    "Your servant";
+    "Your servant 🙏";
 
   const whatsappUrl =
     `https://wa.me/${recipientNumber}?text=` + encodeURIComponent(message);

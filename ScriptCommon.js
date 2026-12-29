@@ -848,9 +848,17 @@ function SET_WORKSPACE_NAV_ACTIVE(screenId) {
   });
 }
 
-function filterLiveSearchList(inputCtrlId, ulListId, callback) {
+function filterLiveSearchList(
+  inputCtrlId,
+  ulListId,
+  callback,
+  clearButtonId,
+) {
   const inputCtrl = document.getElementById(inputCtrlId);
   const ulList = document.getElementById(ulListId);
+  const clearButton = clearButtonId
+    ? document.getElementById(clearButtonId)
+    : null;
   const input = inputCtrl.value.toLowerCase();
   const items = ulList.getElementsByTagName("li");
   let hasVisibleItems = false;
@@ -863,6 +871,7 @@ function filterLiveSearchList(inputCtrlId, ulListId, callback) {
       item.onclick = function () {
         inputCtrl.value = item.textContent; // Set input value to selected item
         ulList.style.display = "none"; // Hide list after selection
+        if (clearButton) clearButton.style.display = "flex";
         hasVisibleItems = false;
         if (callback) callback(item.textContent); // Call the callback with the selected text
       };
@@ -872,6 +881,9 @@ function filterLiveSearchList(inputCtrlId, ulListId, callback) {
   }
 
   ulList.style.display = hasVisibleItems ? "block" : "none"; // Show/hide the list based on visible items
+  if (clearButton) {
+    clearButton.style.display = inputCtrl.value ? "flex" : "none";
+  }
 }
 
 function hideLiveSearchOnClick(inputCtrlId, ulListId) {
@@ -886,7 +898,7 @@ function hideLiveSearchOnClick(inputCtrlId, ulListId) {
   });
 }
 
-function setupLiveSearch(inputCtrlId, ulListId, callback) {
+function setupLiveSearch(inputCtrlId, ulListId, callback, clearButtonId) {
   console.log(
     "Setting up live search for input:",
     inputCtrlId,
@@ -894,20 +906,48 @@ function setupLiveSearch(inputCtrlId, ulListId, callback) {
     ulListId,
   );
   const inputCtrl = document.getElementById(inputCtrlId);
+  const ulList = document.getElementById(ulListId);
+  const clearButton = clearButtonId
+    ? document.getElementById(clearButtonId)
+    : null;
+
+  if (clearButton) {
+    inputCtrl.addEventListener("input", function () {
+      clearButton.style.display = this.value ? "flex" : "none";
+    });
+
+    clearButton.addEventListener("click", function () {
+      inputCtrl.value = "";
+      ulList.style.display = "none";
+      clearButton.style.display = "none";
+      if (callback) callback("");
+      inputCtrl.focus();
+    });
+  }
 
   inputCtrl.addEventListener("keyup", function () {
-    filterLiveSearchList(inputCtrlId, ulListId, function (selectedText) {
-      // Call the callback to handle the selected text based on input type
-      if (callback) callback(selectedText);
-    });
+    filterLiveSearchList(
+      inputCtrlId,
+      ulListId,
+      function (selectedText) {
+        // Call the callback to handle the selected text based on input type
+        if (callback) callback(selectedText);
+      },
+      clearButtonId,
+    );
   });
 
   // Click event to toggle the dropdown list
   inputCtrl.addEventListener("click", function () {
-    filterLiveSearchList(inputCtrlId, ulListId, function (selectedText) {
-      // Call the callback to handle the selected text based on input type
-      if (callback) callback(selectedText);
-    });
+    filterLiveSearchList(
+      inputCtrlId,
+      ulListId,
+      function (selectedText) {
+        // Call the callback to handle the selected text based on input type
+        if (callback) callback(selectedText);
+      },
+      clearButtonId,
+    );
   });
 
   // Call the generic function to handle hiding the dropdown
