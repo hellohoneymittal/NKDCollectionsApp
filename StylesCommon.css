@@ -1971,6 +1971,10 @@ body.has-workspace-nav.workspace-nav-expanded .popup {
   margin-top: 8px;
 }
 
+.sk-table-actions {
+  gap: 8px;
+}
+
 .download-icon {
   width: 40px;
   height: 40px;

@@ -2870,15 +2870,34 @@ function FILTER_ROW_DATA(data, filters) {
 
   return [
     headers,
-    ...rows.filter((row) => {
+    ...rows.filter(row => {
       return Object.entries(filters).every(([columnName, expectedValue]) => {
         const columnIndex = headers.indexOf(columnName);
 
         if (columnIndex === -1) return false;
 
-        return row[columnIndex] == expectedValue;
+        const actualValue = row[columnIndex];
+
+        if (
+          expectedValue &&
+          typeof expectedValue === "object" &&
+          expectedValue.greaterThan !== undefined
+        ) {
+          const numericValue = Number(
+            String(actualValue ?? "").replace(/,/g, "").trim()
+          );
+
+          return (
+            String(actualValue ?? "").trim() !== "" &&
+            Number.isFinite(numericValue) &&
+            numericValue > expectedValue.greaterThan
+          );
+        }
+
+        return String(actualValue ?? "").trim() ===
+          String(expectedValue ?? "").trim();
       });
-    }),
+    })
   ];
 }
 
