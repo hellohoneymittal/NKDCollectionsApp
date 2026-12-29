@@ -1,19 +1,23 @@
 const adminContainerKey = "adminContainer";
-let selectedSewaKartaName = "";
+let selectedSewaKarta = null;
 let selectedDevoteeNameForCollectionInput = "";
 let sevaKartaNameList = null;
+
+function formatSewaKartaOption(sewaKarta) {
+  return `${sewaKarta.name} - ${sewaKarta.count}`;
+}
 
 function validateSewakartaLiveSearchSelection() {
   const adminSkNameCtrl = document.getElementById("adminSkName");
   const input = adminSkNameCtrl.value;
-  if (!selectedSewaKartaName || selectedSewaKartaName !== input) {
+  if (!selectedSewaKarta || formatSewaKartaOption(selectedSewaKarta) !== input) {
     SHOW_ERROR_POPUP("Please select input from the list.");
     return false; // Validation failed
   }
   return true; // Validation successful
 }
 
-async function populateSewakartaPendingDonorList(devName) {
+async function populateSewakartaPendingDonorList(devName, mobileNo) {
   try {
     
      const data = {
@@ -61,6 +65,7 @@ async function populateSewakartaPendingDonorList(devName) {
             updatedData,
             options.columnMap,
             devName,
+            mobileNo,
           );
         };
       }
@@ -80,22 +85,26 @@ async function adminPanelBtnClick() {
 async function getSewaKartaNameList() {
   console.log("Fetching Sewa Karta Name List...");
   setupLiveSearch("adminSkName", "adminSkNameULList", function (selectedText) {
-    selectedSewaKartaName = selectedText;
+    selectedSewaKarta =
+      sevaKartaNameList.find(function (sewaKarta) {
+        return formatSewaKartaOption(sewaKarta) === selectedText;
+      }) || null;
   });
 
-  debugger;
   const response = await CALL_API_WITH_CACHE("GET_SEWAKARTA_NAME_LIST", {}, 24);
-  if (response?.status) {
-    sevaKartaNameList = response?.data;
+  if (!response?.status || !Array.isArray(response.data)) {
+    SHOW_ERROR_POPUP("Unable to load the Sewakarta list.");
+    return;
   }
 
-  if (sevaKartaNameList) {
-    initializedLiveSearchControl(
-      "adminSkName",
-      "adminSkNameULList",
-      sevaKartaNameList,
-    );
-  }
+  sevaKartaNameList = response.data;
+  initializedLiveSearchControl(
+    "adminSkName",
+    "adminSkNameULList",
+    sevaKartaNameList.map(function (sewaKarta) {
+      return formatSewaKartaOption(sewaKarta);
+    }),
+  );
 
   SHOW_SPECIFIC_DIV("pendingAPopup");
 }
@@ -124,7 +133,10 @@ async function getAllDevoteesList() {
 
 function getSkPendingListBtnClick() {
   if (!validateSewakartaLiveSearchSelection()) return;
-  populateSewakartaPendingDonorList(selectedSewaKartaName.split(":")[0].trim());
+  populateSewakartaPendingDonorList(
+    selectedSewaKarta.name,
+    selectedSewaKarta.mobileNo,
+  );
 }
 
 function skBackClick() {
@@ -132,15 +144,23 @@ function skBackClick() {
 }
 
 function skExcelButtonClick(tableId) {
-  const devNamePart = selectedSewaKartaName.split(":")[0].trim().toString();
+  const devNamePart = selectedSewaKarta.name.trim();
   exportTableToExcel(tableId, `PendingList_${devNamePart}_${ExcelDate}.xlsx`);
 }
 
-function sharePendingDonorsOnWhatsApp(data, columnMap, sewaKartaName) {
+function sharePendingDonorsOnWhatsApp(data, columnMap, sewaKartaName, mobileNo) {
   const donorRows = data.slice(1);
 
   if (donorRows.length === 0) {
     SHOW_ERROR_POPUP("No pending donors available to share.");
+    return;
+  }
+
+  const whatsappNumber = String(mobileNo ?? "").replace(/\D/g, "");
+  const recipientNumber =
+    whatsappNumber.length === 10 ? `91${whatsappNumber}` : whatsappNumber;
+  if (recipientNumber.length < 11 || recipientNumber.length > 15) {
+    SHOW_ERROR_POPUP("Selected Sewakarta does not have a valid WhatsApp number.");
     return;
   }
 
@@ -179,7 +199,7 @@ function sharePendingDonorsOnWhatsApp(data, columnMap, sewaKartaName) {
     "Your servant";
 
   const whatsappUrl =
-    "https://wa.me/?text=" + encodeURIComponent(message);
+    `https://wa.me/${recipientNumber}?text=` + encodeURIComponent(message);
   window.open(whatsappUrl, "_blank", "noopener,noreferrer");
 }
 
